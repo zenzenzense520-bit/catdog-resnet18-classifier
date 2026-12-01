@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: '3.12'
+          enable-cache: true
+      - name: Install Python and CPU dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.0 torchvision==0.29.0
+          uv pip install matplotlib==3.11.1 pillow==12.3.0 transformers==5.20.2 pytest==9.1.1
+          uv pip install --no-deps -e .
+      - name: Syntax check
+        run: .venv/bin/python -m compileall -q src tests
+      - name: Run pytest suite
+        run: .venv/bin/python -m pytest -v
